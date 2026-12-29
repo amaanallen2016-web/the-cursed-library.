@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Cursed Library</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0a09;color:#e9dfd0;font-family:Georgia,"Times New Roman",serif;-webkit-user-select:none;user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 1px 6px #000,0 0 2px #000}
+body.playing #hud{opacity:1}
+#task{position:absolute;left:max(22px,env(safe-area-inset-left));top:20px;font-size:19px;line-height:1.35;max-width:60vw}
+#task span{display:block}
+#status{font-size:14px;color:#cbb99f}
+#side{position:absolute;right:max(22px,env(safe-area-inset-right));top:20px;text-align:right;font-size:14px;color:#cbb99f}
+#keys{display:block;font-size:19px;color:#f0c869}
+#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff9}
+#wind{position:absolute;left:50%;bottom:9%;width:180px;height:3px;margin-left:-90px;background:#0008;opacity:0;transition:opacity .4s}
+#stamina{display:block;height:100%;background:#d9b36a;transform-origin:left}
+#prompt{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:18px;text-align:center;white-space:nowrap}
+#touch{display:none;position:fixed;left:0;right:0;bottom:0;padding:0 22px max(22px,env(safe-area-inset-bottom));justify-content:space-between;align-items:flex-end;pointer-events:none}
+body.touch.playing #touch{display:flex}
+#stick{width:124px;height:124px;border-radius:50%;background:#e9dfd01a;box-shadow:inset 0 0 0 2px #e9dfd040;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:44px;height:44px;border-radius:50%;background:#e9dfd080}
+#btns{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+#btns button{min-width:104px;background:#1b1512cc}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(22px,6vw,76px);background:linear-gradient(75deg,#080605f2 0%,#080605b0 34%,#08060500 68%);transition:opacity .5s}
+body.playing #menu{opacity:0;pointer-events:none;visibility:hidden}
+h1{font-weight:400;font-size:clamp(44px,8.4vw,112px);line-height:.92;letter-spacing:-.025em;margin:0 0 20px;color:#f3e7d3}
+#menu p{font-size:18px;line-height:1.5;max-width:34em;margin:0 0 24px;color:#d3c5b0}
+button,input{font:16px Georgia,serif;border:0;border-radius:3px;padding:13px 18px;color:#f3e7d3;background:#2a2c31;transition:background .25s;min-height:46px}
+button{cursor:pointer}
+button:hover{background:#3d4048}
+button:focus-visible,input:focus-visible{outline:2px solid #d9b36a;outline-offset:2px}
+#solo,#again{background:#a3242c;color:#fff2e2;font-size:19px;padding:15px 28px}
+#solo:hover,#again:hover{background:#c23039}
+.room{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.room input{width:9.5em;background:#120d0acc;box-shadow:inset 0 0 0 1px #7d6a48;text-transform:uppercase}
+.room input::placeholder{text-transform:none;color:#a89781}
+#net{min-height:1.5em;margin:12px 0 0!important;font-size:15px!important;color:#f0c08a!important}
+#scare{display:none;position:fixed;inset:0;background:radial-gradient(#30050600 10%,#120102f0 78%);flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12vh;text-align:center}
+#scare.on{display:flex}
+#scare h2{font-weight:400;font-size:clamp(70px,17vw,210px);line-height:.85;letter-spacing:-.03em;color:#d3232f;margin:0 0 12px}
+#scare p{font-size:19px;margin:0 0 22px}
+@media(max-width:760px){#task{font-size:16px}#keys{font-size:16px}#prompt{bottom:190px;font-size:16px}#menu{background:linear-gradient(0deg,#080605f5 20%,#08060580 65%,#08060520)}#menu p{font-size:16px;margin-bottom:18px}}
+@media(max-height:480px){#menu{padding:20px max(28px,env(safe-area-inset-left))}h1{font-size:44px;margin-bottom:10px}h1 br{display:none}#menu p{font-size:15px;margin-bottom:14px}#scare{padding-bottom:5vh}#scare h2{font-size:96px}#prompt{bottom:24px}}
+#btns button{background:#2a2c31e6}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="task"><span id="objtext">Find the forbidden book.</span><span id="status">The book is waiting.</span></div>
+  <div id="side"><span id="keys"></span><span id="players"></span></div>
+  <div id="dot"></div>
+  <div id="wind"><i id="stamina"></i></div>
+  <div id="prompt"></div>
+</div>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns"><button id="run">Run</button><button id="lamp">Flashlight</button><button id="use">Interact</button></div>
+</div>
+<div id="menu">
+  <h1 id="title">The Cursed <br>Library</h1>
+  <p id="intro">You and your friends stayed after school. A forbidden book waits in the old library. Opening it will wake something that should have stayed buried.</p>
+  <button id="solo">Enter the library</button>
+  <div class="room"><button id="create">Create room</button><input id="code" aria-label="Room code" placeholder="Room code" maxlength="8" autocomplete="off" spellcheck="false"><button id="join">Join</button><button id="mute">Sound: on</button></div>
+  <p id="net" role="status"></p>
+</div>
+<div id="scare"><h2>Zozo</h2><p>It found you.</p><button id="again">Try again</button></div>
+<script src="vendor/three.bundle.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="sound.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

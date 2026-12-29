@@ -89,7 +89,7 @@ function target() {
 }
 function interact() {
   const t = target(); if (t && !t.a) S.locked(); if (!t || !t.a) return;
-  if (t.a === 'exit') { S.escape(); mode = 'menu'; body.classList.remove('playing'); if (document.pointerLockElement) document.exitPointerLock(); $('#title').innerHTML = 'You<br>escaped'; $('#intro').textContent = 'For now. The book is still open, and it has found a new reader.'; $('#solo').textContent = 'Play again'; return; }
+  if (t.a === 'exit') { S.escape(); mode = 'menu'; body.classList.remove('playing'); if (document.pointerLockElement) document.exitPointerLock(); $('#title').innerHTML = 'You <br>escaped'; $('#intro').textContent = 'For now. The book is still open, and it has found a new reader.'; $('#solo').textContent = 'Play again'; return; }
   if (t.a === 'book') openBook(); else takeKey(t.i);
   if (net.role === 'guest') send(net.host, { t: 'a', a: t.a, i: t.i });
 }
